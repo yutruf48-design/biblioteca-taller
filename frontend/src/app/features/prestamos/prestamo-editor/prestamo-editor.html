@@ -1,0 +1,190 @@
+<!-- Ventana para registrar un préstamo y sus ejemplares. -->
+<app-modal
+  title="Adicionar préstamo"
+  [busy]="ui.busy()"
+  (closed)="closed.emit()"
+>
+  <form (ngSubmit)="save()" #editor="ngForm">
+    <!--<app-feedback [error]="ui.error()" /> antigua forma de uso de error -->
+    <!--nueva forma -->
+    <!-- Muestra la consulta de fecha y permite reintentar si falla. -->
+    <app-feedback
+      [busy]="ui.busy()"
+      [error]="ui.error()"
+    />
+
+    @if (!ready && ui.error()) {
+      <button
+        type="button"
+        class="btn secondary"
+        [disabled]="ui.busy()"
+        (click)="cargarFecha()"
+      >
+        Reintentar fecha del servidor
+      </button>
+    }
+    <fieldset [disabled]="ui.busy() || !ready">
+      <!-- Fechas y modalidad del préstamo. -->
+      <div class="form-grid">
+        <!--
+       
+        <label>
+          Fecha y hora de registro
+          <input
+            type="datetime-local"
+            name="fecha"
+            [(ngModel)]="form.fecha"
+            required
+          />
+        </label> -->
+        <!-- La fecha definitiva se calcula al guardar, no al abrir la ventana. -->
+<p class="muted full">
+  La fecha y hora de registro se asignan automáticamente al guardar.
+</p>
+
+        <label>
+          Tipo de préstamo
+          <select
+            aria-label="Tipo de préstamo"
+            name="tipopres"
+            [(ngModel)]="form.tipopres"
+          >
+            <option value="Sala">Sala</option>
+            <option value="Domicilio">Domicilio</option>
+          </select>
+          <app-field-error [message]="ui.fieldError('tipopres')" />
+        </label>
+        
+        <label>
+          Fecha de inicio
+          <input
+            type="date"
+            name="fini"
+            [(ngModel)]="form.fini"
+            required
+          />
+          <app-field-error [message]="ui.fieldError('fini')" />
+        </label>
+        
+        <label>
+          Fecha de devolución
+          <input
+            type="date"
+            name="ffin"
+            [(ngModel)]="form.ffin"
+            [min]="form.fini"
+            required
+          />
+          <app-field-error [message]="ui.fieldError('ffin')" />
+        </label>
+        
+      </div>
+
+      <!-- Persona que recibe los ejemplares. -->
+      <h3>Prestatario</h3>
+      <app-field-error [message]="ui.fieldError('person')" />
+      <p>{{ person?.nombre || 'Sin seleccionar' }}</p>
+
+      <button
+        type="button"
+        class="btn secondary small"
+        (click)="picker = 'person'"
+      >
+        Seleccionar persona
+      </button>
+
+      <!-- Ejemplares incluidos en el préstamo que se está preparando. -->
+      <h3>Ejemplares</h3>
+      <app-field-error [message]="ui.fieldError('ejemplares')" />
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Inventario</th>
+              <th>Título</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (copy of copies; track copy.codinv) {
+              <tr>
+                <td>{{ copy.codinv }}</td>
+                <td>{{ copy.titulo }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn secondary small"
+                    (click)="copies.splice($index, 1)"
+                  >
+                    Quitar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="empty">
+                  Agrega ejemplares disponibles.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        <button
+          type="button"
+          class="btn secondary small"
+          [disabled]="copies.length >= 100"
+          (click)="picker = 'copy'"
+        >
+          + Agregar ejemplar
+        </button>
+      </p>
+    </fieldset>
+
+    <!-- El componente solicitará confirmación antes de registrar. -->
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn secondary"
+        [disabled]="ui.busy()"
+        (click)="closed.emit()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        class="btn"
+        [disabled]="ui.busy() || !ready || editor.invalid"
+      >
+        Registrar préstamo
+      </button>
+    </div>
+  </form>
+</app-modal>
+
+<!-- Consulta las personas que el backend permite usar como prestatarios. -->
+@if (picker === 'person') {
+  <app-record-picker
+    title="Seleccionar prestatario"
+    endpoint="prestamos/prestatarios"
+    idKey="codper"
+    (selected)="selectPerson($event)"
+    (closed)="picker = null"
+  />
+}
+
+<!-- Solicita únicamente ejemplares activos y disponibles. -->
+@if (picker === 'copy') {
+  <app-record-picker
+    title="Ejemplares disponibles"
+    endpoint="ejemplares"
+    idKey="codinv"
+    labelKey="titulo"
+    [query]="{ estado: 1, disponible: true }"
+    (selected)="selectCopy($event)"
+    (closed)="picker = null"
+  />
+}

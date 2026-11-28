@@ -1,0 +1,204 @@
+<!-- Página compartida por la gestión y la consulta personal de préstamos. -->
+<section class="page-card">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Circulación</span>
+      <h1>
+        {{ own ? 'Mis préstamos' : 'Gestión de préstamos' }}
+      </h1>
+    </div>
+
+    @if (!own) {
+      <button class="btn" (click)="editing = true">
+        + Nuevo préstamo
+      </button>
+    }
+  </div>
+
+  <!-- Los filtros administrativos se muestran en Gestión de préstamos. -->
+  @if (!own) {
+    <form class="toolbar" (ngSubmit)="load()">
+      <label>
+        Prestatario
+        <input
+          name="q"
+          [(ngModel)]="q"
+          [disabled]="ui.busy()"
+        />
+      </label>
+
+      <label>
+        Desde
+        <input
+          type="date"
+          name="desde"
+          [(ngModel)]="desde"
+          [disabled]="ui.busy()"
+        />
+      </label>
+
+      <label>
+        Hasta
+        <input
+          type="date"
+          name="hasta"
+          [(ngModel)]="hasta"
+          [disabled]="ui.busy()"
+        />
+      </label>
+
+      <label>
+        Estado
+        <select
+          aria-label="Estado"
+          name="estado"
+          [(ngModel)]="estado"
+          (change)="load()"
+          [disabled]="ui.busy()"
+        >
+          <option value="1">Activos</option>
+          <option value="0">Anulados</option>
+          <option value="">Todos</option>
+        </select>
+      </label>
+
+      <button
+        class="btn secondary"
+        [disabled]="ui.busy()"
+      >
+        Buscar
+      </button>
+    </form>
+  }
+
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+    [success]="ui.success()"
+  />
+
+  <!-- Listado paginado con fechas, modalidad y ejemplares pendientes. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Préstamo</th>
+          <th>Prestatario</th>
+          <th>Registro</th>
+          <th>Inicio / fin</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (loan of data.contenido; track loan.codp) {
+          <tr [class.selected]="selected?.codp === loan.codp">
+            <td>{{ loan.codp }}</td>
+            <td>{{ loan.prestatario }}</td>
+
+            <td>
+              {{ loan.fecha | date: 'dd/MM/yyyy HH:mm' }}
+            </td>
+
+            <td>
+              {{ loan.fini | date: 'dd/MM/yyyy' }}
+              <br />
+              {{ loan.ffin | date: 'dd/MM/yyyy' }}
+            </td>
+
+            <td>{{ loan.tipopres }}</td>
+
+            <td>
+              <span
+                class="badge"
+                [class.off]="loan.estado !== 1"
+              >
+                {{ loan.estado === 1 ? 'Activo' : 'Anulado' }}
+              </span>
+
+              <p class="muted">
+                {{ loan.pendientes }} pendientes
+              </p>
+            </td>
+
+            <td>
+              <div class="actions">
+                <button
+                  class="btn secondary small"
+                  (click)="select(loan)"
+                >
+                  Ver detalle
+                </button>
+
+                @if (!own) {
+                  <button
+                    class="btn secondary small"
+                    (click)="report = 'prestamos/' + loan.codp"
+                  >
+                    Comprobante
+                  </button>
+
+                  <button
+                    class="btn secondary small"
+                    [disabled]="ui.busy() || loan.estado !== 1"
+                    (click)="cancel(loan)"
+                  >
+                    Anular
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty">
+              No se encontraron préstamos.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy()"
+    (change)="load($event)"
+  />
+
+  <!-- Consulta independiente del detalle del préstamo elegido. -->
+  <app-feedback
+    [busy]="detailUi.busy()"
+    [error]="detailUi.error()"
+  />
+
+  @if (selected) {
+    <section class="detail-panel">
+      <h2>Detalle del préstamo {{ selected.codp }}</h2>
+
+      <app-loan-detail
+        [rows]="selected.detalles || []"
+      />
+    </section>
+  }
+</section>
+
+<!-- Formulario para registrar un préstamo. -->
+@if (editing) {
+  <app-prestamo-editor
+    (saved)="saved()"
+    (closed)="editing = false"
+  />
+}
+
+<!-- Comprobante generado por el backend. -->
+@if (report) {
+  <app-report-viewer
+    [path]="report"
+    (closed)="report = ''"
+  />
+}

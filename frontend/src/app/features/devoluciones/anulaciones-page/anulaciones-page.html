@@ -1,0 +1,166 @@
+<!-- Consulta y anulación de devoluciones registradas. -->
+<section class="page-card">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Circulación</span>
+      <h1>Anulación de devoluciones</h1>
+    </div>
+  </div>
+
+  <!-- Búsqueda por prestatario, fechas y estado de la devolución. -->
+  <form class="toolbar" (ngSubmit)="load()">
+    <label>
+      Prestatario
+      <input
+        name="q"
+        [(ngModel)]="q"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <label>
+      Desde
+      <input
+        type="date"
+        name="desde"
+        [(ngModel)]="desde"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <label>
+      Hasta
+      <input
+        type="date"
+        name="hasta"
+        [(ngModel)]="hasta"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <label>
+      Estado
+      <select
+        aria-label="Estado"
+        name="estado"
+        [(ngModel)]="estado"
+        (change)="load()"
+        [disabled]="ui.busy()"
+      >
+        <option value="1">Activas</option>
+        <option value="0">Anuladas</option>
+        <option value="">Todas</option>
+      </select>
+    </label>
+
+    <button
+      class="btn secondary"
+      [disabled]="ui.busy()"
+    >
+      Buscar
+    </button>
+  </form>
+
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+    [success]="ui.success()"
+  />
+
+  <!-- La fecha mostrada corresponde al registro guardado en el backend. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Devolución</th>
+          <th>Préstamo</th>
+          <th>Prestatario</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of data.contenido; track row.codd) {
+          <tr [class.selected]="selected?.codd === row.codd">
+            <td>{{ row.codd }}</td>
+            <td>{{ row.codp }}</td>
+            <td>{{ row.prestatario }}</td>
+
+            <td>
+              {{ row.fecha | date: 'dd/MM/yyyy HH:mm' }}
+            </td>
+
+            <td>
+              <span
+                class="badge"
+                [class.off]="row.estado !== 1"
+              >
+                {{ row.estado === 1 ? 'Activa' : 'Anulada' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="actions">
+                <button
+                  class="btn secondary small"
+                  [disabled]="detailUi.busy() || ui.busy()"
+                  (click)="select(row)"
+                >
+                  Detalle
+                </button>
+
+                <button
+                  class="btn secondary small"
+                  [disabled]="ui.busy() || row.estado !== 1"
+                  (click)="cancel(row)"
+                >
+                  Anular devolución
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">
+              No se encontraron devoluciones.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy()"
+    (change)="load($event)"
+  />
+
+  <app-feedback
+    [busy]="detailUi.busy()"
+    [error]="detailUi.error()"
+  />
+
+  <!-- Detalle histórico de los ejemplares incluidos en la devolución. -->
+  @if (selected) {
+    <section class="detail-panel">
+      <h2>
+        Detalle de devolución {{ selected.codd }}
+      </h2>
+
+      <p class="muted">
+        Esta lista conserva los ejemplares incluidos en la devolución,
+        incluso si fue anulada.
+      </p>
+
+      <app-loan-detail
+        [rows]="selected.detalles || []"
+        [returned]="true"
+      />
+    </section>
+  }
+</section>

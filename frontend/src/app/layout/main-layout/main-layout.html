@@ -1,0 +1,92 @@
+<!-- Estructura general de la aplicación. -->
+<div class="layout-wrapper">
+  <!-- Este contenedor también sirve de referencia para ubicar el perfil. -->
+  <div class="header-wrap">
+    <app-header
+      (togglePopover)="showPopover = !showPopover"
+      (toggleSidebar)="isSidebarOpen = !isSidebarOpen"
+    />
+
+    @if (showPopover) {
+      <app-user-profile-popover
+        (openLogin)="showLoginModal = true"
+        (closePopover)="showPopover = false"
+      />
+    }
+  </div>
+
+  <!-- Zona del menú lateral y contenido de las rutas. -->
+  <div class="layout-body">
+    @if (isSidebarOpen) {
+      <button
+        class="sidebar-scrim"
+        aria-label="Cerrar menú"
+        (click)="isSidebarOpen = false"
+      ></button>
+    }
+
+    <app-sidebar
+      [class.is-open]="isSidebarOpen"
+      (selected)="isSidebarOpen = false"
+    />
+
+    <main class="content-area" id="contenido">
+      <!-- Aviso de sesión vencida o recuperación fallida. -->
+      @if (auth.notice()) {
+        <div class="session-notice" role="status">
+          <span>{{ auth.notice() }}</span>
+
+          <button
+            class="btn small"
+            (click)="showLoginModal = true"
+          >
+            Conectarse
+          </button>
+
+          <button
+            class="icon-btn"
+            aria-label="Cerrar aviso"
+            (click)="auth.notice.set('')"
+          >
+            ×
+          </button>
+        </div>
+      }
+
+      <router-outlet />
+    </main>
+  </div>
+
+  <!-- Retira el componente del login cuando emite closeModal. -->
+  @if (showLoginModal) {
+    <app-login-modal
+      (closeModal)="showLoginModal = false"
+    />
+  }
+
+  <!-- Responde a las preguntas publicadas por ConfirmService. -->
+  @if (confirm.message()) {
+    <app-modal
+      title="Confirmar operación"
+      (closed)="confirm.answer(false)"
+    >
+      <p>{{ confirm.message() }}</p>
+
+      <div class="form-actions">
+        <button
+          class="btn secondary"
+          (click)="confirm.answer(false)"
+        >
+          Cancelar
+        </button>
+
+        <button
+          class="btn"
+          (click)="confirm.answer(true)"
+        >
+          Aceptar
+        </button>
+      </div>
+    </app-modal>
+  }
+</div>

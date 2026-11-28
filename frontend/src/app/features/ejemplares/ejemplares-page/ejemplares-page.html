@@ -1,0 +1,221 @@
+<!-- Pantalla de inventario físico de la biblioteca. -->
+<section class="page-card">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Inventario físico</span>
+      <h1>Gestión de ejemplares</h1>
+    </div>
+
+    <button
+      class="btn"
+      [disabled]="!text || ui.busy()"
+      (click)="edit()"
+    >
+      + Nuevo ejemplar
+    </button>
+  </div>
+
+  <!-- El texto seleccionado determina qué ejemplares se consultan. -->
+  <div class="toolbar">
+    <div>
+      <strong>
+        {{ text?.titulo || 'Selecciona primero un texto' }}
+      </strong>
+
+      <p class="muted">
+        Los ejemplares pertenecen al texto seleccionado.
+      </p>
+    </div>
+
+    <button
+      class="btn secondary"
+      [disabled]="ui.busy()"
+      (click)="picker = true"
+    >
+      Seleccionar texto
+    </button>
+  </div>
+
+  <!-- Los filtros aparecen después de seleccionar un texto. -->
+  @if (text) {
+    <form class="toolbar" (ngSubmit)="load()">
+      <label>
+        Inventario
+        <input
+          name="q"
+          [(ngModel)]="q"
+          [disabled]="ui.busy()"
+        />
+      </label>
+
+      <label>
+        Estado
+        <select
+          aria-label="Estado"
+          name="estado"
+          [(ngModel)]="estado"
+          (change)="load()"
+          [disabled]="ui.busy()"
+        >
+          <option value="1">Activos</option>
+          <option value="0">Bajas</option>
+        </select>
+      </label>
+
+      <button
+        class="btn secondary"
+        [disabled]="ui.busy()"
+      >
+        Buscar
+      </button>
+    </form>
+  }
+
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+    [success]="ui.success()"
+  />
+
+  <!-- Presenta el estado y la disponibilidad de cada copia física. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Inventario</th>
+          <th>Texto</th>
+          <th>Estado</th>
+          <th>Disponibilidad</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (ejemplar of data.contenido; track ejemplar.codinv) {
+          <tr>
+            <td>{{ ejemplar.codinv }}</td>
+            <td>{{ ejemplar.titulo }}</td>
+
+            <td>
+              <span
+                class="badge"
+                [class.off]="ejemplar.estado !== 1"
+              >
+                {{ ejemplar.estado === 1 ? 'Activo' : 'Baja' }}
+              </span>
+            </td>
+
+            <td>
+              {{ ejemplar.disponible ? 'Libre' : 'Prestado' }}
+            </td>
+
+            <td>
+              <div class="actions">
+                <button
+                  class="btn secondary small"
+                  [disabled]="ui.busy()"
+                  (click)="edit(ejemplar)"
+                >
+                  Cambiar inventario
+                </button>
+
+                <!-- Evita solicitar la baja de un ejemplar prestado. -->
+                <button
+                  class="btn secondary small"
+                  [disabled]="
+                    ui.busy() ||
+                    (ejemplar.estado === 1 && !ejemplar.disponible)
+                  "
+                  (click)="state(ejemplar)"
+                >
+                  {{ ejemplar.estado === 1 ? 'Dar de baja' : 'Habilitar' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">
+              {{
+                text
+                  ? 'No hay ejemplares para estos filtros.'
+                  : 'Selecciona un texto para consultar sus ejemplares.'
+              }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- La paginación mantiene el texto y los filtros actuales. -->
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy()"
+    (change)="load($event)"
+  />
+</section>
+
+<!-- Reutiliza el buscador para seleccionar un texto activo. -->
+@if (picker) {
+  <app-record-picker
+    title="Seleccionar texto"
+    endpoint="opciones/textos"
+    idKey="codt"
+    labelKey="titulo"
+    [query]="{ estado: 1 }"
+    (selected)="select($event)"
+    (closed)="picker = false"
+  />
+}
+
+<!-- Formulario para registrar o cambiar un número de inventario. -->
+@if (editing) {
+  <app-modal
+    [title]="oldId ? 'Cambiar inventario' : 'Adicionar ejemplar'"
+    [busy]="editorUi.busy()"
+    (closed)="editing = false"
+  >
+    <form (ngSubmit)="save()" #editor="ngForm">
+      <app-feedback [error]="editorUi.error()" />
+      <app-field-error [message]="editorUi.fieldError('codt')" />
+
+      @if (oldId) {
+        <p>Inventario anterior: {{ oldId }}</p>
+      }
+      
+      <label>
+        Número de inventario
+        <input
+          type="number"
+          name="inventory"
+          [(ngModel)]="inventory"
+          min="1"
+          step="1"
+          required
+        />
+        <app-field-error [message]="editorUi.fieldError('codinv')" />
+      </label>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn secondary"
+          [disabled]="editorUi.busy()"
+          (click)="editing = false"
+        >
+          Cancelar
+        </button>
+
+        <button
+          class="btn"
+          [disabled]="editorUi.busy() || editor.invalid"
+        >
+          Guardar
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

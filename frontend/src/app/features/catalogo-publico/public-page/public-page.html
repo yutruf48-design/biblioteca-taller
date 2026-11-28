@@ -1,0 +1,108 @@
+<!-- Página pública para buscar y consultar textos digitales. -->
+<section class="page-card">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Biblioteca digital</span>
+      <h1>Busca tu próxima lectura</h1>
+
+      <p class="muted">
+        Consulta los textos digitales disponibles.
+        Puedes buscar sin iniciar sesión.
+      </p>
+    </div>
+  </div>
+
+  <!-- Reutiliza los filtros de Textos con la configuración pública. -->
+  <app-text-filters
+    [publico]="true"
+    [busy]="ui.busy()"
+    (search)="search($event)"
+  />
+
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+  />
+
+  <h2>
+    Resultados de búsqueda
+    <span class="badge">{{ data.totalElementos }}</span>
+  </h2>
+
+  <!-- Listado de textos digitales devueltos por el backend. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Texto y autores</th>
+          <th>Área / editorial</th>
+          <th>Documentos</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (text of data.contenido; track text.codt) {
+          <tr>
+            <td>
+              <strong>{{ text.titulo }}</strong>
+              <p class="muted">{{ authors(text) }}</p>
+
+              @if (text.resumen) {
+                <details>
+                  <summary>Leer resumen</summary>
+                  <p>{{ text.resumen }}</p>
+                </details>
+              }
+            </td>
+
+            <td>
+              {{ text.area }}
+
+              <p class="muted">
+                {{ text.editorial }}
+                · {{ text.fechapub | date: 'yyyy' }}
+              </p>
+            </td>
+
+            <td>
+              <div class="actions">
+                @for (type of text.tipos; track type.codtipo) {
+                  <button
+                    class="btn secondary small"
+                    (click)="view(text, type.codtipo!)"
+                  >
+                    Ver {{ type.nombre }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="empty">
+              No hay textos digitales para esta búsqueda.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Consulta otra página manteniendo la búsqueda. -->
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy()"
+    (change)="load($event)"
+  />
+</section>
+
+<!-- El visor existe únicamente mientras hay un documento abierto. -->
+@if (document) {
+  <app-pdf-viewer
+    [path]="document.path"
+    [title]="document.title"
+    (closed)="document = null"
+  />
+}

@@ -1,0 +1,100 @@
+<!--<aside class="sidebar-container">
+  <div class="sidebar-title">MENÚ PRINCIPAL</div>
+
+  <div class="menu-groups">
+    @for (grupo of menuService.menus(); track grupo.idGrupo) {
+      <div class="menu-box">
+        <div class="group-header">
+          <span class="group-icon">{{ grupo.icono || '🔷' }}</span>
+          <span class="group-name">{{ grupo.nombreGrupo }}</span>
+        </div>
+        <ul class="options-list">
+          @for (opcion of grupo.opciones; track opcion.idProceso) {
+            <li>
+              <a [routerLink]="opcion.enlace" routerLinkActive="active">
+                {{ opcion.nombreOp }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    } @empty {
+      <div class="empty-menu">
+        <p>Inicie sesión para acceder a las opciones del menú.</p>
+      </div>
+    }
+  </div>
+</aside>-->
+<!-- Identifica esta sección como navegación principal. -->
+<nav aria-label="Menú principal">
+  <div class="sidebar-title">MENÚ PRINCIPAL</div>
+
+  <!-- Acceso a la pantalla pública. -->
+  <a class="base-link" routerLink="/" (click)="selected.emit()">
+    ⌕ Buscar textos digitales
+  </a>
+
+  <!-- Acceso propio disponible para una cuenta autenticada. -->
+  @if (auth.currentUser().isAuthenticated) {
+    <a
+      class="base-link"
+      routerLink="/mis-prestamos"
+      (click)="selected.emit()"
+    >
+      ▤ Mis préstamos
+    </a>
+  }
+
+  <!-- Informa mientras se consultan las opciones del rol. -->
+  @if (menuService.loading()) {
+    <p class="muted" role="status">Cargando opciones…</p>
+  }
+
+  <!-- Permite repetir una consulta que falló. -->
+  @if (menuService.error()) {
+    <p class="alert error">{{ menuService.error() }}</p>
+
+    <button
+      class="btn secondary small"
+      (click)="menuService.load(auth.activeRole()?.idRol)"
+    >
+      Reintentar
+    </button>
+  }
+
+  <!-- Recorre los grupos y las opciones recibidas. -->
+  <div class="menu-groups">
+    @for (grupo of menuService.menus(); track grupo.idGrupo) {
+      <div class="menu-box">
+        <div class="group-header">
+          ▦ {{ grupo.nombreGrupo }}
+        </div>
+
+        <ul class="options-list">
+          @for (opcion of grupo.opciones; track opcion.idProceso) {
+            <li>
+              <a
+                [routerLink]="opcion.enlace"
+                routerLinkActive="active"
+                (click)="selected.emit()"
+              >
+                {{ opcion.nombreOp }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    } @empty {
+      <!-- Distingue una cuenta sin opciones de un visitante. -->
+      @if (!menuService.loading()) {
+        <p class="empty-menu">
+          {{
+            auth.currentUser().isAuthenticated
+              ? 'Este rol no tiene opciones de gestión asignadas.'
+              : 'Conéctate para acceder a tus opciones.'
+          }}
+        </p>
+      }
+    }
+  </div>
+</nav>

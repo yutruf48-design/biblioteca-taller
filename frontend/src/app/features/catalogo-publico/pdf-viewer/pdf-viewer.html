@@ -1,0 +1,39 @@
+<!-- Ventana para consultar un documento digital. -->
+<app-modal
+  [title]="title()"
+  (closed)="closed.emit()"
+>
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+  />
+
+  @if (safeUrl) {
+    <!-- Alternativas para consultar el documento fuera del visor integrado. -->
+    <p>
+      <a
+        class="btn secondary"
+        [href]="url"
+        target="_blank"
+        rel="noopener"
+      >
+        Abrir PDF en otra pestaña
+      </a>
+
+      <a
+        class="btn secondary"
+        [href]="url"
+        download="documento.pdf"
+      >
+        Descargar
+      </a>
+    </p>
+
+    <!-- Utiliza el visor PDF que proporcione el navegador. -->
+    <iframe
+      class="document-frame"
+      [src]="safeUrl"
+      title="Documento digital"
+    ></iframe>
+  }
+</app-modal>

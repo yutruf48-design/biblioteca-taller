@@ -1,0 +1,52 @@
+<!-- Agrupa los controles de navegación entre páginas. -->
+<nav class="pagination" aria-label="Paginación">
+  <!-- Presenta números de página comprensibles para el usuario. -->
+  <span>
+    {{ total() }} registros ·
+    Página {{ pages() ? page() + 1 : 0 }} de {{ pages() }}
+  </span>
+
+  <div class="actions">
+    <!-- Solicita la primera página, cuyo índice es 0. -->
+    <button
+      type="button"
+      class="btn secondary"
+      [disabled]="busy() || page() === 0"
+      (click)="change.emit(0)"
+      aria-label="Primera página"
+    >
+      «
+    </button>
+
+    <!-- Solicita la página anterior si no estamos en la primera. -->
+    <button
+      type="button"
+      class="btn secondary"
+      [disabled]="busy() || page() === 0"
+      (click)="change.emit(page() - 1)"
+    >
+      Anterior
+    </button>
+
+    <!-- Solicita la siguiente página si todavía existe otra. -->
+    <button
+      type="button"
+      class="btn secondary"
+      [disabled]="busy() || page() + 1 >= pages()"
+      (click)="change.emit(page() + 1)"
+    >
+      Siguiente
+    </button>
+
+    <!-- Solicita la última página utilizando su índice desde cero. -->
+    <button
+      type="button"
+      class="btn secondary"
+      [disabled]="busy() || page() + 1 >= pages()"
+      (click)="change.emit(pages() - 1)"
+      aria-label="Última página"
+    >
+      »
+    </button>
+  </div>
+</nav>

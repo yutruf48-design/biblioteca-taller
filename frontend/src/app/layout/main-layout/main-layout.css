@@ -1,0 +1,63 @@
+/* Distribuye cabecera y contenido dentro de la altura de la pantalla. */
+.layout-wrapper {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sirve de referencia para el perfil y mantiene la cabecera por encima. */
+.header-wrap {
+  position: relative;
+  z-index: 50;
+}
+
+/* Organiza el menú y el contenido en la zona restante. */
+.layout-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* Permite que el contenido se desplace sin ensanchar la página. */
+.content-area {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background: #f1f5f9;
+}
+
+/* Presenta los avisos relacionados con la sesión. */
+.session-notice {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.75rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+/* La capa para cerrar el menú solo se necesita en pantallas pequeñas. */
+.sidebar-scrim {
+  display: none;
+}
+
+/* Ajusta el espacio y añade el fondo del menú móvil. */
+@media (max-width: 768px) {
+  .content-area {
+    padding: 0.75rem;
+  }
+
+  .sidebar-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #0f172a66;
+    border: 0;
+    z-index: 20;
+  }
+}

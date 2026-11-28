@@ -1,0 +1,57 @@
+<!-- Detalle reutilizable de los ejemplares de un préstamo. -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Inventario</th>
+        <th>Título</th>
+        <th>Estado</th>
+
+        @if (selectable()) {
+          <th>Devolver</th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (detail of rows(); track detail.codinv) {
+        <tr>
+          <td>{{ detail.codinv }}</td>
+          <td>{{ detail.titulo }}</td>
+
+          <td>
+            <span
+              class="badge"
+              [class.pending]="!returned() && detail.estado === 1"
+            >
+              {{
+                returned() || detail.estado !== 1
+                  ? 'Devuelto / cerrado'
+                  : 'Prestado'
+              }}
+            </span>
+          </td>
+
+          <!-- Solo permite seleccionar detalles pendientes. -->
+          @if (selectable()) {
+            <td>
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Devolver ejemplar ' + detail.codinv"
+                [checked]="selected().includes(detail.codinv)"
+                [disabled]="disabled() || detail.estado !== 1"
+                (change)="toggle.emit(detail.codinv)"
+              />
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="empty">
+            Sin detalles.
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

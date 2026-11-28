@@ -1,0 +1,43 @@
+/* Coloca el perfil debajo de la cabecera sin superar el ancho de pantalla. */
+.popover-card {
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  width: min(350px, calc(100vw - 24px));
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px #0003;
+  border: 1px solid #e2e8f0;
+  z-index: 60;
+  padding: 1rem;
+}
+
+/* Alinea la fotografía y los datos, permitiendo nombres largos. */
+.profile-header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-header p {
+  margin: 0.4rem 0;
+}
+
+/* Sitúa el botón de cierre en la esquina. */
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* Distribuye la acción principal y el selector de fotografía. */
+.profile-action {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.photo-label {
+  margin-top: 1rem;
+}

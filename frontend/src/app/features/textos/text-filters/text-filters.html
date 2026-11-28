@@ -1,0 +1,123 @@
+<!-- Formulario compartido por la gestión y el catálogo público. -->
+<form class="toolbar" (ngSubmit)="submit()">
+  <label>
+    {{ publico() ? 'Título' : 'Título o autor' }}
+
+    <input
+      name="q"
+      [(ngModel)]="q"
+      placeholder="Buscar texto"
+      [disabled]="busy() || ui.busy()"
+    />
+  </label>
+
+  <!-- El catálogo público permite buscar el autor por separado. -->
+  @if (publico()) {
+    <label>
+      Autor
+
+      <input
+        name="autor"
+        [(ngModel)]="autor"
+        placeholder="Nombre y apellidos"
+        [disabled]="busy() || ui.busy()"
+      />
+    </label>
+  }
+
+  <!-- Cada selector comunica sus cambios a la pantalla principal. -->
+  <label>
+    Área
+
+    <select
+      aria-label="Área"
+      name="coda"
+      [(ngModel)]="coda"
+      (change)="submit()"
+      [disabled]="busy() || ui.busy()"
+    >
+      <option value="">Todas</option>
+
+      @for (r of areas; track r.coda) {
+        <option [value]="r.coda">
+          {{ r.nombre }}
+        </option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Editorial
+
+    <select
+      aria-label="Editorial"
+      name="code"
+      [(ngModel)]="code"
+      (change)="submit()"
+      [disabled]="busy() || ui.busy()"
+    >
+      <option value="">Todas</option>
+
+      @for (r of editoriales; track r.code) {
+        <option [value]="r.code">
+          {{ r.nombre }}
+        </option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Tipo
+
+    <select
+      aria-label="Tipo"
+      name="codtipo"
+      [(ngModel)]="codtipo"
+      (change)="submit()"
+      [disabled]="busy() || ui.busy()"
+    >
+      <option value="">Todos</option>
+
+      @for (r of tipos; track r.codtipo) {
+        <option [value]="r.codtipo">
+          {{ r.nombre }}
+        </option>
+      }
+    </select>
+  </label>
+
+  <!-- El filtro de bajas corresponde a la gestión administrativa. -->
+  @if (!publico()) {
+    <label>
+      Estado
+
+      <select
+        aria-label="Estado"
+        name="estado"
+        [(ngModel)]="estado"
+        (change)="submit()"
+        [disabled]="busy() || ui.busy()"
+      >
+        <option value="1">Activos</option>
+        <option value="0">Bajas</option>
+        <option value="">Todos</option>
+      </select>
+    </label>
+  }
+
+  <button class="btn secondary" [disabled]="busy()">
+    Buscar
+  </button>
+</form>
+
+<!-- Permite volver a cargar las opciones si falla la consulta. -->
+<app-feedback [error]="ui.error()" />
+
+@if (ui.error()) {
+  <button
+    class="btn secondary small"
+    (click)="load()"
+  >
+    Reintentar filtros
+  </button>
+}

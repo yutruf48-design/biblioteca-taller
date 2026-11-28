@@ -1,0 +1,128 @@
+<!-- Pantalla principal de gestión bibliográfica. -->
+<section class="page-card">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Catálogo bibliográfico</span>
+      <h1>Gestión de textos</h1>
+    </div>
+
+    <button class="btn" (click)="edit()">
+      + Nuevo texto
+    </button>
+  </div>
+
+  <!-- Recibe los filtros del componente creado en el grupo anterior. -->
+  <app-text-filters
+    [busy]="ui.busy()"
+    (search)="search($event)"
+  />
+
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+    [success]="ui.success()"
+  />
+
+  <!-- El contenedor permite desplazar la tabla en pantallas pequeñas. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Título / autores</th>
+          <th>Área / editorial</th>
+          <th>Publicación</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (text of data.contenido; track text.codt) {
+          <tr>
+            <td>
+              <strong>{{ text.titulo }}</strong>
+              <p class="muted">{{ authors(text) }}</p>
+            </td>
+
+            <td>
+              {{ text.area }}
+              <p class="muted">{{ text.editorial }}</p>
+            </td>
+
+            <td>
+              {{ text.fechapub | date: 'dd/MM/yyyy' }}
+            </td>
+
+            <td>
+              <span
+                class="badge"
+                [class.off]="text.estado !== 1"
+              >
+                {{ text.estado === 1 ? 'Activo' : 'Baja' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="actions">
+                <button
+                  class="btn secondary small"
+                  [disabled]="ui.busy()"
+                  (click)="edit(text)"
+                >
+                  Editar
+                </button>
+
+                <button
+                  class="btn secondary small"
+                  [disabled]="ui.busy()"
+                  (click)="state(text)"
+                >
+                  {{ text.estado === 1 ? 'Dar de baja' : 'Habilitar' }}
+                </button>
+
+                <button
+                  class="btn secondary small"
+                  (click)="report = 'textos/' + text.codt"
+                >
+                  Ficha / imprimir
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">
+              No se encontraron textos.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Cambia de página conservando la búsqueda actual. -->
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy()"
+    (change)="load($event)"
+  />
+</section>
+
+<!-- Abre el formulario para crear o editar el texto seleccionado. -->
+@if (editing) {
+  <app-texto-editor
+    [id]="id"
+    (saved)="saved()"
+    (closed)="editing = false"
+  />
+}
+
+<!-- Reutiliza el visor de fichas e impresión del proyecto. -->
+@if (report) {
+  <app-report-viewer
+    [path]="report"
+    (closed)="report = ''"
+  />
+}

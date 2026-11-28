@@ -1,0 +1,228 @@
+<!-- Encabezado y mensajes del guardado de asignaciones. -->
+<section class="page-card">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Seguridad y permisos</span>
+      <h1>{{ config.title }}</h1>
+
+      <p class="muted">
+        Selecciona un registro a la izquierda.
+        Al marcar se asigna directamente.
+        Para quitar una asignación se solicitará confirmación.
+      </p>
+    </div>
+  </div>
+
+  <app-feedback
+    [busy]="saveUi.busy()"
+    [error]="saveUi.error()"
+    [success]="saveUi.success()"
+  />
+
+  <div class="split-grid">
+    <!-- Lista principal: usuarios, roles o menús según la ruta. -->
+    <section>
+      <h2>{{ config.parentTitle }}</h2>
+
+      <form class="toolbar" (ngSubmit)="loadParents()">
+        <label>
+          Buscar
+          <input name="parentQ" [(ngModel)]="parentQ" />
+        </label>
+
+        <button
+          class="btn secondary"
+          [disabled]="ui.busy() || saveUi.busy()"
+        >
+          Buscar
+        </button>
+      </form>
+
+      <app-feedback
+        [busy]="ui.busy()"
+        [error]="ui.error()"
+      />
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Elegir</th>
+              <th>Nombre</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (row of parents.contenido; track parentId(row)) {
+              <tr
+                [class.selected]="
+                  parent && parentId(parent) === parentId(row)
+                "
+              >
+                <td>
+                  <input
+                    type="radio"
+                    name="parent"
+                    [attr.aria-label]="'Seleccionar ' + row.nombre"
+                    [checked]="
+                      parent && parentId(parent) === parentId(row)
+                    "
+                    [disabled]="saveUi.busy() || childUi.busy()"
+                    (change)="select(row)"
+                  />
+                </td>
+
+                <td>
+                  {{ row.nombre }}
+
+                  @if (row.login) {
+                    <p class="muted">{{ row.login }}</p>
+                  }
+                </td>
+
+                <td>
+                  <span
+                    class="badge"
+                    [class.off]="row.estado !== 1"
+                  >
+                    {{ row.estado === 1 ? 'Activo' : 'Baja' }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="empty">
+                  Sin resultados.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cada lista tiene su propia paginación. -->
+      <app-paginator
+        [page]="parents.pagina"
+        [pages]="parents.totalPaginas"
+        [total]="parents.totalElementos"
+        [busy]="ui.busy() || saveUi.busy()"
+        (change)="loadParents($event)"
+      />
+    </section>
+
+    <!-- Opciones relacionadas con el registro seleccionado. -->
+    <section>
+      <h2>
+        {{ config.childTitle }}
+
+        @if (parent) {
+          <span class="muted">· {{ parent.nombre }}</span>
+        }
+      </h2>
+
+      @if (parent) {
+        <form class="toolbar" (ngSubmit)="loadChildren()">
+          <label>
+            Buscar
+            <input name="childQ" [(ngModel)]="childQ" />
+          </label>
+
+          <label>
+            Asignación
+
+            <select
+              aria-label="Asignación"
+              name="assigned"
+              [(ngModel)]="assigned"
+              [disabled]="saveUi.busy()"
+              (change)="loadChildren()"
+            >
+              <option value="">Todos</option>
+              <option value="true">Sí asignados</option>
+              <option value="false">No asignados</option>
+            </select>
+          </label>
+
+          <button
+            class="btn secondary"
+            [disabled]="childUi.busy() || saveUi.busy()"
+          >
+            Buscar
+          </button>
+        </form>
+
+        <app-feedback
+          [busy]="childUi.busy()"
+          [error]="childUi.error()"
+        />
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Asignado</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (row of children.contenido; track childId(row)) {
+                <tr>
+                  <td>
+                    <!-- Impide asignar registros inactivos y repetir envíos. -->
+                    <input
+                      type="checkbox"
+                      [attr.aria-label]="'Asignar ' + row.nombre"
+                      [checked]="row.asignado"
+                      [disabled]="
+                        saveUi.busy() ||
+                        childUi.busy() ||
+                        (
+                          !row.asignado &&
+                          (row.estado !== 1 || parent.estado !== 1)
+                        )
+                      "
+                      (change)="toggle(row, $event)"
+                    />
+                  </td>
+
+                  <td>{{ row.nombre }}</td>
+
+                  <td>
+                    <span
+                      class="badge"
+                      [class.off]="row.estado !== 1"
+                    >
+                      {{ row.estado === 1 ? 'Activo' : 'Baja' }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="empty">
+                    Sin resultados.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <app-paginator
+          [page]="children.pagina"
+          [pages]="children.totalPaginas"
+          [total]="children.totalElementos"
+          [busy]="childUi.busy() || saveUi.busy()"
+          (change)="loadChildren($event)"
+        />
+      } @else {
+        <p class="empty">
+          Selecciona un registro de
+          {{ config.parentTitle.toLowerCase() }}.
+        </p>
+      }
+    </section>
+  </div>
+</section>

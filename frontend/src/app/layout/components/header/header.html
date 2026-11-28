@@ -1,0 +1,119 @@
+<!-- Cabecera principal de la aplicación. -->
+<header class="header-container">
+  <!-- Solicita al contenedor abrir o cerrar el menú en celular. -->
+  <button
+    type="button"
+    class="menu-toggle-btn"
+    (click)="toggleSidebar.emit()"
+    aria-label="Abrir o cerrar menú"
+  >
+    ☰
+  </button>
+
+  <!-- Conserva el logo y permite regresar al inicio. -->
+  <a routerLink="/" class="logo-area">
+    <img
+      src="logo.png"
+      alt="Biblioteca"
+      class="logo-img"
+    />
+
+    <span class="app-title">
+      Gestión de Bibliotecas
+    </span>
+  </a>
+
+  <!-- Utiliza el pipe existente para presentar la fecha en español. 
+  <div class="date-area">
+    {{ fechaActual | fechaLiteral }}
+  </div>-->
+  <!-- Presenta la última fecha consultada al backend. 
+   jala la hora del bakcend ahoara-->
+   <!-- Presenta la última fecha consultada al backend. 
+  <div class="date-area" aria-live="polite">
+    @if (reloj.datos(); as hora) {
+      {{ hora.fechaHora | fechaLiteral: hora.zona }}
+      <span >{{ hora.saludo }}</span>
+    } @else {
+      <span>
+        {{
+          reloj.error()
+            ? 'Fecha del servidor no disponible'
+            : 'Consultando fecha…'
+        }}
+      </span>
+    }
+    </div>-->
+    <div aria-live="polite">
+      <span class="date-area">
+        @if (reloj.datos(); as hora) {
+          {{ hora.fechaHora | fechaLiteral: hora.zona }}
+        } @else {
+          {{ reloj.error() ? 'Fecha del servidor no disponible' : 'Consultando fecha…' }}
+        }
+      </span>
+      @if (authService.currentUser().isAuthenticated) {
+        <span>
+          - {{ authService.cantidadTelefonos() ?? 'no disponible' }}
+        </span>
+      }
+    </div>
+    <!-- Actualización manual, sin peticiones periódicas. 
+    <button
+      type="button"
+      class="icon-btn"
+      aria-label="Actualizar fecha del servidor"
+      title="Actualizar fecha del servidor"
+      [disabled]="cargandoFecha"
+      (click)="actualizarFecha()"
+    >
+      ↻ 
+    </button> utilizar si uno quiere actualizar de forma manual -->
+  
+
+  <!-- Agrupa el selector de roles y el acceso al perfil. -->
+  <div class="user-control-area">
+    @if (
+      authService.currentUser().isAuthenticated &&
+      authService.currentUser().roles.length
+    ) {
+      <label class="roles-selector">
+        Rol
+
+        <select
+          aria-label="Rol"
+          [value]="authService.activeRole()?.idRol"
+          (change)="onRoleChange($event)"
+        >
+          @for (
+            role of authService.currentUser().roles;
+            track role.idRol
+          ) {
+            <option [value]="role.idRol">
+              {{ role.nombreRol }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+
+    <!-- Abre el perfil; la fotografía se muestra dentro de esa ventana. -->
+    <button
+      class="user-icon-btn"
+      (click)="togglePopover.emit()"
+      aria-label="Opciones de usuario"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2-8 4.5V21h16v-2.5c0-2.5-3.6-4.5-8-4.5z"
+        />
+      </svg>
+    </button>
+  </div>
+</header>

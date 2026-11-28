@@ -1,0 +1,38 @@
+/* Define el tamaño, los bordes y la sombra de la ventana.
+   El ancho y la altura se ajustan al espacio de la pantalla. */
+dialog {
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  color: #1e293b;
+  box-shadow: 0 20px 60px #0004;
+}
+
+/* Oscurece el fondo situado detrás del diálogo modal. */
+dialog::backdrop {
+  background: #0f172a99;
+}
+
+/* Coloca el título y el botón de cierre en la misma fila. */
+.modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Ajusta el título para mantener una cabecera compacta. */
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+/* Separa el formulario o contenido de los bordes de la ventana. */
+.modal-content {
+  padding: 1.25rem;
+}

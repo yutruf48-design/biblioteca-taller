@@ -1,0 +1,66 @@
+<!-- Ventana con la información de la cuenta actual. -->
+<section class="popover-card" aria-label="Perfil de usuario">
+  <button
+    type="button"
+    class="close icon-btn"
+    aria-label="Cerrar perfil"
+    [disabled]="ui.busy()"
+    (click)="closePopover.emit()"
+  >
+    ×
+  </button>
+
+  <!-- Fotografía y datos básicos. -->
+  <div class="profile-header">
+    <app-avatar
+      [id]="authService.currentUser().id"
+      [revision]="revision"
+    />
+
+    <div>
+      <strong>
+        {{ authService.currentUser().nombre }}
+        {{ authService.currentUser().apellidos }}
+      </strong>
+
+      <p class="muted">
+        {{ authService.currentUser().usuario }}
+      </p>
+    </div>
+  </div>
+
+  <!-- El servidor exige este permiso para cambiar la fotografía. -->
+  @if (authService.currentUser().isAuthenticated) {
+    <label class="photo-label">
+      Cambiar fotografía
+      <input
+        type="file"
+        accept="image/png,image/jpeg"
+        [disabled]="ui.busy()"
+        (change)="onFotoChange($event)"
+      />
+    </label>
+  }
+
+  <!-- Resultados de la subida o del cierre de sesión. -->
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+    [success]="ui.success()"
+  />
+
+  <!-- La acción cambia según exista o no una sesión. -->
+  <button
+    type="button"
+    class="btn profile-action"
+    [class.danger]="authService.currentUser().isAuthenticated"
+    [disabled]="ui.busy()"
+    (click)="onConnectOrDisconnect()"
+  >
+    {{
+      authService.currentUser().isAuthenticated
+        ? 'Desconectar'
+        : 'Conectarse'
+    }}
+  </button>
+</section>

@@ -1,0 +1,173 @@
+<!-- Panel principal del catálogo seleccionado. -->
+<section class="page-card">
+  <!-- Título y acción para crear un registro. -->
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Gestión de biblioteca</span>
+      <h1>{{ config.title }}</h1>
+    </div>
+
+    <button
+      class="btn"
+      [disabled]="ui.busy()"
+      (click)="edit(null)"
+    >
+      + Adicionar {{ config.singular }}
+    </button>
+  </div>
+
+  <!-- Filtros: buscar vuelve a la primera página. -->
+  <form class="toolbar" (ngSubmit)="load()">
+    <label>
+      Buscar por nombre
+      <input
+        name="q"
+        [(ngModel)]="q"
+        placeholder="Escribe y pulsa Enter"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <label>
+      Estado
+      <select
+        aria-label="Estado"
+        name="estado"
+        [(ngModel)]="estado"
+        (change)="load()"
+        [disabled]="ui.busy()"
+      >
+        <option value="1">Activos</option>
+        <option value="0">Bajas</option>
+        <option value="">Todos</option>
+      </select>
+    </label>
+
+    <button
+      class="btn secondary"
+      [disabled]="ui.busy()"
+    >
+      Buscar
+    </button>
+  </form>
+
+  <!-- Mensajes de la consulta y de las operaciones. -->
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+    [success]="ui.success()"
+  />
+
+  <!-- El contenedor permite desplazar la tabla en pantallas pequeñas. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+
+          @if (config.endpoint === 'tipos') {
+            <th>Formato</th>
+          }
+
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <!-- Identifica cada fila mediante su código. -->
+        @for (row of data.contenido; track id(row)) {
+          <tr>
+            <td>{{ id(row) }}</td>
+            <td>{{ name(row) }}</td>
+
+            @if (config.endpoint === 'tipos') {
+              <td>
+                {{ row.sw === 1 ? 'Digital' : 'Físico' }}
+              </td>
+            }
+
+            <td>
+              <span
+                class="badge"
+                [class.off]="row.estado !== 1"
+              >
+                {{ row.estado === 1 ? 'Activo' : 'Baja' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="actions">
+                <!-- Abre el editor con los datos de esta fila. -->
+                <button
+                  class="btn secondary small"
+                  [disabled]="ui.busy()"
+                  (click)="edit(row)"
+                >
+                  Editar
+                </button>
+
+                <!-- La acción depende del estado actual. -->
+                <button
+                  class="btn secondary small"
+                  [disabled]="ui.busy()"
+                  (click)="state(row)"
+                >
+                  {{
+                    row.estado === 1
+                      ? 'Dar de baja'
+                      : 'Habilitar'
+                  }}
+                </button>
+
+                <!-- El catálogo de autores dispone de una ficha. -->
+                @if (config.endpoint === 'autores') {
+                  <button
+                    class="btn secondary small"
+                    (click)="report = 'autores/' + id(row)"
+                  >
+                    Ficha / imprimir
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">
+              No hay registros para estos filtros.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Entrega la paginación recibida y escucha la página solicitada. -->
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy()"
+    (change)="load($event)"
+  />
+</section>
+
+<!-- Crea y retira el editor según el estado de la pantalla. -->
+@if (editing) {
+  <app-catalog-editor
+    [config]="config"
+    [record]="record"
+    (saved)="saved()"
+    (closed)="editing = false"
+  />
+}
+
+<!-- Abre la ficha del autor seleccionado. -->
+@if (report) {
+  <app-report-viewer
+    [path]="report"
+    (closed)="report = ''"
+  />
+}

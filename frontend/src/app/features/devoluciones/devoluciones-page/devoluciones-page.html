@@ -1,0 +1,188 @@
+<!-- Pantalla para recibir ejemplares de préstamos existentes. -->
+<section class="page-card">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Circulación</span>
+      <h1>Gestión de devoluciones</h1>
+    </div>
+  </div>
+
+  <!-- Filtros para localizar el préstamo correspondiente. -->
+  <form class="toolbar" (ngSubmit)="load()">
+    <label>
+      Prestatario
+      <input
+        name="q"
+        [(ngModel)]="q"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <label>
+      Desde
+      <input
+        type="date"
+        name="desde"
+        [(ngModel)]="desde"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <label>
+      Hasta
+      <input
+        type="date"
+        name="hasta"
+        [(ngModel)]="hasta"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <label>
+      Estado
+      <select
+        aria-label="Estado"
+        name="pendientes"
+        [(ngModel)]="pendientes"
+        [disabled]="ui.busy()"
+        (change)="load()"
+      >
+        <option value="true">
+          Con ejemplares prestados
+        </option>
+        <option value="false">
+          Todos devueltos
+        </option>
+        <option value="">Todos</option>
+      </select>
+    </label>
+
+    <label>
+      Número de inventario
+      <input
+        type="number"
+        name="inventory"
+        [(ngModel)]="inventory"
+        min="1"
+        step="1"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <button
+      class="btn secondary"
+      [disabled]="ui.busy() || detailUi.busy()"
+    >
+      Buscar
+    </button>
+  </form>
+
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+  />
+
+  <!-- Lista los préstamos encontrados y sus cantidades pendientes. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Préstamo</th>
+          <th>Prestatario</th>
+          <th>Fecha</th>
+          <th>Inicio / fin</th>
+          <th>Pendientes</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (loan of data.contenido; track loan.codp) {
+          <tr [class.selected]="selected?.codp === loan.codp">
+            <td>{{ loan.codp }}</td>
+            <td>{{ loan.prestatario }}</td>
+
+            <td>
+              {{ loan.fecha | date: 'dd/MM/yyyy' }}
+            </td>
+
+            <td>
+              {{ loan.fini | date: 'dd/MM/yyyy' }}
+              <br />
+              {{ loan.ffin | date: 'dd/MM/yyyy' }}
+            </td>
+
+            <td>{{ loan.pendientes }}</td>
+
+            <td>
+              <button
+                class="btn secondary small"
+                [disabled]="detailUi.busy() || ui.busy()"
+                (click)="select(loan)"
+              >
+                Seleccionar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">
+              No se encontraron préstamos.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy() || detailUi.busy()"
+    (change)="load($event, false)"
+  />
+
+  <app-feedback
+    [busy]="detailUi.busy()"
+    [error]="detailUi.error()"
+    [success]="detailUi.success()"
+  />
+  <app-field-error [message]="detailUi.fieldError('codp')" />
+  <app-field-error [message]="detailUi.fieldError('ejemplares')" />
+  <!-- Permite elegir qué ejemplares se están recibiendo. -->
+  @if (selected) {
+    <section class="detail-panel">
+      <h2>
+        Préstamo {{ selected.codp }}
+        · {{ selected.prestatario }}
+      </h2>
+
+      <p class="muted">
+        Marca únicamente los ejemplares que estás recibiendo.
+      </p>
+
+      <app-loan-detail
+        [rows]="selected.detalles || []"
+        [selectable]="true"
+        [selected]="checked"
+        [disabled]="detailUi.busy()"
+        (toggle)="toggle($event)"
+      />
+
+      <div class="form-actions">
+        <button
+          class="btn"
+          [disabled]="
+            !checked.length ||
+            detailUi.busy() ||
+            ui.busy()
+          "
+          (click)="save()"
+        >
+          Guardar devolución ({{ checked.length }})
+        </button>
+      </div>
+    </section>
+  }
+</section>

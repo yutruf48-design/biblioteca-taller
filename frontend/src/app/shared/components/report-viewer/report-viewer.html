@@ -1,0 +1,35 @@
+    <!-- Presenta el reporte dentro de la ventana compartida. -->
+<app-modal
+  title="Ficha / comprobante"
+  [busy]="ui.busy()"
+  (closed)="closed.emit()"
+>
+  <!-- Informa de la carga y de los posibles errores de la consulta. -->
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+  />
+
+  <!-- Crea el visor únicamente cuando existe contenido recibido. -->
+  @if (html) {
+    <p>
+      <button
+        class="btn"
+        [disabled]="!ready"
+        (click)="print()"
+      >
+        Imprimir / guardar como PDF
+      </button>
+    </p>
+
+    <!-- Muestra el HTML y permite imprimir sin habilitar scripts. -->
+    <iframe
+      #frame
+      class="document-frame"
+      title="Reporte para impresión"
+      sandbox="allow-same-origin allow-modals"
+      [srcdoc]="html"
+      (load)="ready = true"
+    ></iframe>
+  }
+</app-modal>

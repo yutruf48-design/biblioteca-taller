@@ -1,0 +1,210 @@
+<!-- Ventana compartida para crear y modificar textos. -->
+<app-modal
+  [title]="id() ? 'Modificar texto' : 'Adicionar texto'"
+  [busy]="ui.busy()"
+  (closed)="closed.emit()"
+>
+  <form (ngSubmit)="save()" #editor="ngForm">
+    <app-feedback
+      [busy]="ui.busy()"
+      [error]="ui.error()"
+    />
+
+    <!-- Bloquea los campos mientras se cargan o guardan los datos. -->
+    <fieldset [disabled]="ui.busy() || !ready">
+      <div class="form-grid">
+        <label class="full">
+          Título
+          <input
+            name="titulo"
+            [(ngModel)]="form.titulo"
+            required
+            maxlength="255"
+          />
+          <app-field-error [message]="ui.fieldError('titulo')" />
+        </label>
+        
+        <label>
+          ISBN
+          <input
+            name="isbn"
+            [(ngModel)]="form.isbn"
+            maxlength="30"
+          />
+          <app-field-error [message]="ui.fieldError('isbn')" />
+        </label>
+        
+        <label>
+          Edición
+          <input
+            name="edicion"
+            [(ngModel)]="form.edicion"
+            maxlength="50"
+          />
+          <app-field-error [message]="ui.fieldError('edicion')" />
+        </label>
+        
+
+        <label>
+          Fecha de publicación
+          <input
+            type="date"
+            name="fechapub"
+            [(ngModel)]="form.fechapub"
+          />
+          <app-field-error [message]="ui.fieldError('fechapub')" />
+        </label>
+        
+        <label>
+          Área
+          <select
+            aria-label="Área"
+            name="coda"
+            [(ngModel)]="form.coda"
+            required
+          >
+            <option [ngValue]="0">Selecciona un área</option>
+
+            @for (area of areas; track area.coda) {
+              <option [ngValue]="area.coda">
+                {{ area.nombre }}
+              </option>
+            }
+          </select>
+          <app-field-error [message]="ui.fieldError('coda')" />
+        </label>
+        
+        <label>
+          Editorial
+          <select
+            aria-label="Editorial"
+            name="code"
+            [(ngModel)]="form.code"
+            required
+          >
+            <option [ngValue]="0">
+              Selecciona una editorial
+            </option>
+
+            @for (editorial of editoriales; track editorial.code) {
+              <option [ngValue]="editorial.code">
+                {{ editorial.nombre }}
+              </option>
+            }
+          </select>
+          <app-field-error [message]="ui.fieldError('code')" />
+        </label>
+        
+
+        <label class="full">
+          Resumen
+          <textarea
+            name="resumen"
+            [(ngModel)]="form.resumen"
+            maxlength="100000"
+          ></textarea>
+          <app-field-error [message]="ui.fieldError('resumen')" />
+        </label>
+        
+      </div>
+
+      <!-- Presenta los autores elegidos y permite retirarlos del formulario. -->
+      <h3>Autores</h3>
+      <app-field-error [message]="ui.fieldError('autores')" />
+      <div class="chips">
+        @for (author of authors; track author.coda) {
+          <span class="chip">
+            {{ name(author) }}
+
+            <button
+              type="button"
+              [attr.aria-label]="'Quitar a ' + name(author)"
+              (click)="authors.splice($index, 1)"
+            >
+              ×
+            </button>
+          </span>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn secondary small"
+        [disabled]="authors.length >= 100"
+        (click)="picker = true"
+      >
+        + Agregar autor
+      </button>
+
+      <!-- Solicita PDF únicamente para los tipos digitales seleccionados. -->
+      <h3>Tipos y documentos</h3>
+      <app-field-error [message]="ui.fieldError('tipos')" />
+      @for (type of types; track type.codtipo) {
+        <fieldset>
+          <label class="check-label">
+            <input
+              type="checkbox"
+              [name]="'type' + type.codtipo"
+              [(ngModel)]="type.selected"
+            />
+
+            {{ type.nombre }}
+            · {{ type.sw === 1 ? 'Digital' : 'Físico' }}
+          </label>
+
+          @if (type.selected && type.sw === 1) {
+            <label>
+              Documento PDF
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                (change)="file(type, $event)"
+              />
+            </label>
+
+            @if (type.docum) {
+              <p class="muted">
+                Documento guardado: {{ type.docum }}
+              </p>
+            }
+          }
+        </fieldset>
+      } @empty {
+        <p class="muted">
+          Primero registra un tipo activo.
+        </p>
+      }
+    </fieldset>
+
+    <!-- El guardado definitivo se confirma desde el componente. -->
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn secondary"
+        [disabled]="ui.busy()"
+        (click)="closed.emit()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        class="btn"
+        [disabled]="ui.busy() || !ready || editor.invalid"
+      >
+        Guardar
+      </button>
+    </div>
+  </form>
+</app-modal>
+
+<!-- Selector reutilizable: entrega el autor elegido al formulario. -->
+@if (picker) {
+  <app-record-picker
+    title="Seleccionar autor"
+    endpoint="opciones/autores"
+    idKey="coda"
+    [query]="{ estado: 1 }"
+    (selected)="addAuthor($event)"
+    (closed)="picker = false"
+  />
+}

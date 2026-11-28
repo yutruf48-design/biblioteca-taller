@@ -1,0 +1,104 @@
+<!-- Cambia el título según exista o no una cuenta. -->
+<app-modal
+  [title]="
+    persona().login
+      ? 'Modificar datos de acceso'
+      : 'Asignar datos de acceso'
+  "
+  [busy]="ui.busy()"
+  (closed)="closed.emit()"
+>
+  <p>{{ name(persona()) }}</p>
+
+  <app-feedback [error]="ui.error()" />
+
+  <!-- Formulario de creación o restablecimiento de credenciales. -->
+  <form (ngSubmit)="save()" #editor="ngForm">
+    <div class="form-grid">
+      <label class="full">
+        Usuario
+        <input
+          name="login"
+          [(ngModel)]="login"
+          [readOnly]="!!persona().login"
+          required
+          maxlength="50"
+          pattern="[A-Za-z0-9_.@-]+"
+          autocomplete="off"
+        />
+        <app-field-error [message]="ui.fieldError('login')" />
+      </label>
+      <label>
+        Nueva contraseña
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          required
+          minlength="8"
+          maxlength="72"
+          autocomplete="new-password"
+        />
+        <app-field-error [message]="ui.fieldError('password')" />
+      </label>
+      
+      <label>
+        Repetir contraseña
+        <input
+          type="password"
+          name="repeat"
+          [(ngModel)]="repeat"
+          required
+          autocomplete="new-password"
+        />
+        <app-field-error [message]="ui.fieldError('repeat')" />
+      </label>
+      
+    </div>
+
+    <p class="muted">
+      Mínimo 8 caracteres y máximo 72 bytes.
+      El usuario no cambia al restablecer la contraseña.
+    </p>
+
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn secondary"
+        [disabled]="ui.busy()"
+        (click)="closed.emit()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        class="btn"
+        [disabled]="ui.busy() || editor.invalid"
+      >
+        Guardar
+      </button>
+    </div>
+  </form>
+
+  <!-- El estado de cuenta se administra cuando ya existe un usuario. -->
+  @if (persona().login) {
+    <hr />
+
+    <p>
+      Cuenta:
+      {{ persona().usuario_estado === 1 ? 'Activa' : 'Inactiva' }}
+    </p>
+
+    <button
+      class="btn secondary"
+      [disabled]="ui.busy()"
+      (click)="accountState()"
+    >
+      {{
+        persona().usuario_estado === 1
+          ? 'Deshabilitar cuenta'
+          : 'Habilitar cuenta'
+      }}
+    </button>
+  }
+</app-modal>

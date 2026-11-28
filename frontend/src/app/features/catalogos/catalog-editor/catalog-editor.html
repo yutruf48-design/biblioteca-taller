@@ -1,0 +1,123 @@
+<!-- El título cambia según se esté creando o modificando un registro. -->
+<app-modal
+  [title]="(record() ? 'Modificar ' : 'Adicionar ') + config().singular"
+  [busy]="ui.busy()"
+  (closed)="closed.emit()"
+>
+  <form (ngSubmit)="save()" #editor="ngForm">
+    <!-- Presenta errores de validación o del backend. -->
+    <app-feedback [error]="ui.error()" />
+
+    <div class="form-grid">
+      <!-- Campo compartido por todos los catálogos. -->
+      <label class="full">
+        Nombre
+        <input
+          name="nombre"
+          [(ngModel)]="form.nombre"
+          maxlength="100"
+          required
+          autofocus
+        />
+        <app-field-error [message]="ui.fieldError('nombre')" />
+      </label>
+      
+      <!-- Campo compartido por todos los catálogos. -->
+      <!--@if (config().endpoint === 'editoriales') {
+        <label class="full">
+          Nivel
+          <input
+            type="number"
+            name="nivel"
+            [(ngModel)]="form.nivel"
+            step="1"
+            required
+          />
+        </label>
+      }-->
+      
+      <!-- Campos utilizados únicamente en Autores. -->
+      @if (config().endpoint === 'autores') {
+        <label>
+          Apellido paterno
+          <input
+            name="ap"
+            [(ngModel)]="form.ap"
+            maxlength="100"
+            
+          />
+          <app-field-error [message]="ui.fieldError('ap')" />
+        </label>
+        
+        <label>
+          Apellido materno
+          <input
+            name="am"
+            [(ngModel)]="form.am"
+            maxlength="100"
+            
+          />
+          <app-field-error [message]="ui.fieldError('am')" />
+        </label>
+
+        
+        <label>
+          Género
+          <select
+            aria-label="Género"
+            name="genero"
+            [(ngModel)]="form.genero"
+          >
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+          </select>
+          <app-field-error [message]="ui.fieldError('genero')" />
+
+        </label>
+        
+      }
+
+      <!-- Campo utilizado únicamente en Tipos de texto. -->
+      @if (config().endpoint === 'tipos') {
+        <label class="full">
+          Formato
+          <select
+            aria-label="Formato"
+            name="sw"
+            [(ngModel)]="form.sw"
+          >
+            <option [ngValue]="0">
+              Físico · sin archivo
+            </option>
+
+            <option [ngValue]="1">
+              Digital · requiere PDF
+            </option>
+          </select>
+          <app-field-error [message]="ui.fieldError('sw')" />
+        </label>
+        
+        
+      }
+    </div>
+
+    <!-- Impide nuevos envíos mientras se está guardando. -->
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn secondary"
+        [disabled]="ui.busy()"
+        (click)="closed.emit()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        class="btn"
+        [disabled]="ui.busy() || editor.invalid"
+      >
+        {{ ui.busy() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</app-modal>

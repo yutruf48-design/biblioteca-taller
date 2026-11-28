@@ -1,0 +1,196 @@
+<!-- Panel de gestión de personas y sus cuentas de acceso. -->
+<section class="page-card">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Personas y acceso</span>
+      <h1>Gestión de usuarios</h1>
+    </div>
+
+    <button class="btn" (click)="edit()">
+      + Nueva persona
+    </button>
+  </div>
+
+  <!-- Filtros que se envían al backend. -->
+  <form class="toolbar" (ngSubmit)="load()">
+    <label>
+      Nombre y apellidos
+      <input
+        name="q"
+        [(ngModel)]="q"
+        placeholder="Escribe y pulsa Enter"
+        [disabled]="ui.busy()"
+      />
+    </label>
+
+    <label>
+      Tipo de persona
+      <select
+        aria-label="Tipo de persona"
+        name="tipoper"
+        [(ngModel)]="tipoper"
+        (change)="load()"
+        [disabled]="ui.busy()"
+      >
+        <option value="">Todos</option>
+
+        @for (type of types; track type.value) {
+          <option [value]="type.value">
+            {{ type.label }}
+          </option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Estado
+      <select
+        aria-label="Estado"
+        name="estado"
+        [(ngModel)]="estado"
+        (change)="load()"
+        [disabled]="ui.busy()"
+      >
+        <option value="1">Activos</option>
+        <option value="0">Bajas</option>
+        <option value="">Todos</option>
+      </select>
+    </label>
+
+    <button
+      class="btn secondary"
+      [disabled]="ui.busy()"
+    >
+      Buscar
+    </button>
+  </form>
+
+  <!-- Información de carga y resultado de las operaciones. -->
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+    [success]="ui.success()"
+  />
+
+  <!-- Tabla con desplazamiento horizontal en pantallas pequeñas. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Foto</th>
+          <th>Nombre y apellidos</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Acceso</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (p of data.contenido; track p.codper) {
+          <tr>
+            <td>
+              <app-avatar
+                [id]="p.codper"
+                [revision]="revision"
+              />
+            </td>
+
+            <td>{{ name(p) }}</td>
+            <td>{{ p.tipoper }}</td>
+
+            <td>
+              <span
+                class="badge"
+                [class.off]="p.estado !== 1"
+              >
+                {{ p.estado === 1 ? 'Activo' : 'Baja' }}
+              </span>
+            </td>
+
+            <td>{{ p.login || 'Sin cuenta' }}</td>
+
+            <td>
+              <div class="actions">
+                <button
+                  class="btn secondary small"
+                  [disabled]="ui.busy()"
+                  (click)="edit(p)"
+                >
+                  Editar
+                </button>
+
+                <button
+                  class="btn secondary small"
+                  [disabled]="ui.busy()"
+                  (click)="state(p)"
+                >
+                  {{ p.estado === 1 ? 'Dar de baja' : 'Habilitar' }}
+                </button>
+
+                <button
+                  class="btn secondary small"
+                  (click)="report = 'personas/' + p.codper"
+                >
+                  Ficha / imprimir
+                </button>
+
+                <button
+                  class="btn secondary small"
+                  [disabled]="
+                    ui.busy() ||
+                    (!p.login && p.estado !== 1)
+                  "
+                  (click)="accessFor(p)"
+                >
+                  {{ p.login ? 'Datos de acceso' : 'Asignar acceso' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">
+              No hay personas para estos filtros.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Navegación entre páginas del servidor. -->
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy()"
+    (change)="load($event)"
+  />
+</section>
+
+<!-- Formulario de datos personales. -->
+@if (editing) {
+  <app-persona-editor
+    [id]="id"
+    (saved)="saved($event)"
+    (closed)="editing = false; load(data.pagina)"
+  />
+}
+
+<!-- Formulario de credenciales de la persona seleccionada. -->
+@if (access) {
+  <app-access-editor
+    [persona]="access"
+    (saved)="saved($event)"
+    (closed)="access = null"
+  />
+}
+
+<!-- Ficha imprimible de la persona seleccionada. -->
+@if (report) {
+  <app-report-viewer
+    [path]="report"
+    (closed)="report = ''"
+  />
+}

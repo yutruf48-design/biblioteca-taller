@@ -1,0 +1,75 @@
+<!-- Ventana reutilizable para buscar y elegir un registro. -->
+<app-modal
+  [title]="title()"
+  [busy]="ui.busy()"
+  (closed)="closed.emit()"
+>
+  <!-- La búsqueda se ejecuta al pulsar Enter o el botón Buscar. -->
+  <form class="toolbar" (ngSubmit)="load()">
+    <label>
+      Buscar
+      <input
+        name="q"
+        [(ngModel)]="q"
+        placeholder="Escribe y pulsa Enter"
+      />
+    </label>
+
+    <button class="btn" [disabled]="ui.busy()">
+      Buscar
+    </button>
+  </form>
+
+  <app-feedback
+    [busy]="ui.busy()"
+    [error]="ui.error()"
+  />
+
+  <!-- Los campos de identificación y descripción son configurables. -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Descripción</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of data.contenido; track row[idKey()]) {
+          <tr>
+            <td>{{ row[idKey()] }}</td>
+            <td>{{ label(row) }}</td>
+
+            <td>
+              <button
+                type="button"
+                class="btn secondary"
+                [disabled]="ui.busy()"
+                (click)="selected.emit(row)"
+              >
+                Seleccionar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="empty">
+              No se encontraron resultados.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Solicita otra página sin cargar todos los registros juntos. -->
+  <app-paginator
+    [page]="data.pagina"
+    [pages]="data.totalPaginas"
+    [total]="data.totalElementos"
+    [busy]="ui.busy()"
+    (change)="load($event)"
+  />
+</app-modal>

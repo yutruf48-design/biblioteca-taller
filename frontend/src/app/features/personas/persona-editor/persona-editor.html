@@ -1,0 +1,167 @@
+<!-- Ventana para crear o modificar los datos personales. -->
+<app-modal
+  [title]="id() ? 'Modificar persona' : 'Adicionar persona'"
+  [busy]="ui.busy()"
+  (closed)="closed.emit()"
+>
+  <form (ngSubmit)="save()" #editor="ngForm">
+    <app-feedback
+      [busy]="ui.busy()"
+      [error]="ui.error()"
+    />
+
+    <!-- Desactiva los campos mientras se cargan o guardan datos. -->
+    <fieldset [disabled]="ui.busy()">
+      <div class="form-grid">
+        <label class="full">
+          Nombre
+          <input
+            name="nombre"
+            [(ngModel)]="form.nombre"
+            maxlength="100"
+            required
+          />
+          <app-field-error [message]="ui.fieldError('nombre')" />
+        </label>
+        
+        
+        <label>
+          Apellido paterno
+          <input
+            name="ap"
+            [(ngModel)]="form.ap"
+            maxlength="100"
+          />
+          <app-field-error [message]="ui.fieldError('ap')" />
+        </label>
+        
+        <label>
+          Apellido materno
+          <input
+            name="am"
+            [(ngModel)]="form.am"
+            maxlength="100"
+          />
+          <app-field-error [message]="ui.fieldError('am')" />
+        </label>
+        
+
+        <label>
+          Género
+          <select
+            aria-label="Género"
+            name="genero"
+            [(ngModel)]="form.genero"
+            required
+          >
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+          </select>
+          <app-field-error [message]="ui.fieldError('genero')" />
+        </label>
+        
+        <!-- Utiliza las opciones definidas en api.config.ts. -->
+        <label>
+          Tipo de persona
+          <select
+            aria-label="Tipo de persona"
+            name="tipoper"
+            [(ngModel)]="form.tipoper"
+            required
+          >
+            @for (type of types; track type.value) {
+              <option [value]="type.value">
+                {{ type.label }}
+              </option>
+            }
+
+            <!-- Conserva valores existentes distintos de las opciones configuradas. -->
+            @if (
+              form.tipoper !== types[0].value &&
+              form.tipoper !== types[1].value
+            ) {
+              <option [value]="form.tipoper">
+                {{ form.tipoper }}
+              </option>
+            }
+          </select>
+          <app-field-error [message]="ui.fieldError('tipoper')" />
+        </label>
+        
+        <label>
+          Cédula de identidad (opcional)
+          <input
+            name="ci"
+            [(ngModel)]="form.ci"
+            maxlength="20"
+          /> 
+          <app-field-error [message]="ui.fieldError('ci')" />
+        </label>
+       
+        <label>
+          Fotografía JPG o PNG (opcional)
+          <input
+            type="file"
+            accept="image/png,image/jpeg"
+            (change)="selectPhoto($event)"
+          />
+          <app-field-error [message]="ui.fieldError('foto')" />
+        </label>
+       
+      </div>
+
+      <!-- Permite agregar y retirar teléfonos antes de guardar. -->
+      <h3>Teléfonos</h3>
+      <app-field-error [message]="ui.fieldError('telefonos')" />
+      @for (phone of form.telefonos; track $index) {
+        <div class="phone-row">
+          <input
+            [name]="'phone' + $index"
+            [attr.aria-label]="'Teléfono ' + ($index + 1)"
+            [(ngModel)]="form.telefonos[$index]"
+            required
+            maxlength="20"
+          />
+
+          <button
+            type="button"
+            class="btn secondary"
+            (click)="form.telefonos.splice($index, 1)"
+          >
+            Quitar
+          </button>
+        </div>
+      }
+
+      <p>
+        <button
+          type="button"
+          class="btn secondary small"
+          [disabled]="form.telefonos.length >= 10"
+          (click)="form.telefonos.push('')"
+        >
+          + Agregar teléfono
+        </button>
+      </p>
+    </fieldset>
+
+    <!-- Acciones del formulario. -->
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn secondary"
+        [disabled]="ui.busy()"
+        (click)="closed.emit()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        class="btn"
+        [disabled]="ui.busy() || editor.invalid || !tieneApellido"
+      >
+        Guardar
+      </button>
+    </div>
+  </form>
+</app-modal>

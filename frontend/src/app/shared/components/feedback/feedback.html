@@ -1,0 +1,20 @@
+<!-- Informa que existe una operación en curso. -->
+@if (busy()) {
+  <p class="loading" role="status">
+    Cargando…
+  </p>
+}
+
+<!-- Muestra el error cuando se recibió un mensaje. -->
+@if (error()) {
+  <p class="alert error" role="alert" style="white-space: pre-line">
+    {{ error() }}
+  </p>
+}
+
+<!-- Muestra la confirmación cuando se recibió un mensaje de éxito. -->
+@if (success()) {
+  <p class="alert success" role="status">
+    {{ success() }}
+  </p>
+}

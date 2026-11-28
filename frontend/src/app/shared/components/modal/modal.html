@@ -1,0 +1,26 @@
+<!-- Diálogo nativo identificado por el título de esta ventana. -->
+<dialog
+  #dialog
+  [attr.aria-labelledby]="titleId"
+  (cancel)="cancel($event)"
+>
+  <!-- Cabecera con título y botón para solicitar el cierre. -->
+  <header class="modal-heading">
+    <h2 [id]="titleId">{{ title() }}</h2>
+
+    <button
+      type="button"
+      class="icon-btn"
+      aria-label="Cerrar ventana"
+      [disabled]="busy()"
+      (click)="closed.emit()"
+    >
+      ×
+    </button>
+  </header>
+
+  <!-- Aquí se coloca el contenido que entrega el componente padre. -->
+  <div class="modal-content">
+    <ng-content />
+  </div>
+</dialog>
